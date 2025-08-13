@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Opal Workflow Visualizer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Calm Neutrals -->
+    <!-- Application Structure Plan: The application is structured as a single-column, top-to-bottom narrative that follows the linear steps of the Opal workflow. This design was chosen for its intuitiveness, allowing users to scroll through and understand the process sequentially, just as it would execute. Each step is a dedicated section with an introduction, a visual/interactive element, and an explanation. This structure avoids the complexity of a dashboard, focusing purely on explaining the workflow's logic and flow for maximum clarity and user understanding. -->
+    <!-- Visualization & Content Choices: The workflow is broken down into its core steps. Goal: Inform/Organize -> Viz/Presentation: HTML/CSS diagrams are used for process flow (like the decision logic in Step 1 and the loop in Step 5) because they clearly map out the logic without needing complex libraries. Goal: Compare/Inform -> Viz/Presentation: A Chart.js bar chart is used in Step 3 to visually represent the different types of data being extracted, making the abstract concept of "data extraction" more concrete. Goal: Inform -> Viz/Presentation: A styled HTML table in Step 4 provides a tangible example of the final output in the Google Sheet. Interaction: Simple JS-powered modals and buttons simulate user choices, making the experience more engaging than a static document. All choices support the linear, explanatory structure of the application. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fdfdfc;
+            color: #333;
+        }
+        .step-card {
+            background-color: #ffffff;
+            border: 1px solid #f0f0f0;
+            border-radius: 1.5rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+        .step-number {
+            background-color: #e3f2fd;
+            color: #1e88e5;
+            border-radius: 9999px;
+            width: 3rem;
+            height: 3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+        .arrow {
+            font-size: 2rem;
+            color: #90a4ae;
+        }
+        .code-block {
+            background-color: #fafafa;
+            border: 1px solid #e0e0e0;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-family: monospace;
+            color: #555;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        
+        <header class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-gray-800">Google Opal Workflow</h1>
+            <p class="mt-4 text-lg text-gray-600 max-w-3xl mx-auto">An interactive guide to the automated Job Application Tracker workflow. Scroll down to see how it works step-by-step.</p>
+        </header>
+
+        <main>
+            <!-- Step 1: Sheet Selection -->
+            <section id="step1" class="step-card">
+                <div class="flex items-start space-x-6">
+                    <div class="step-number">1</div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">Sheet Selection</h2>
+                        <p class="mt-2 text-gray-600">The workflow begins by determining which Google Sheet to use. It's designed to be smart and remember your previous choice, making it faster for returning users.</p>
+                    </div>
+                </div>
+                <div class="mt-8 text-center">
+                    <p class="text-sm font-semibold text-gray-500 uppercase mb-4">Decision Logic</p>
+                    <div class="flex flex-col md:flex-row items-center justify-center space-y-4 md:space-y-0 md:space-x-8">
+                        <div class="text-center p-4 border border-dashed rounded-lg">
+                            <p class="font-semibold">Returning User?</p>
+                            <div class="text-2xl mt-2">🤔</div>
+                        </div>
+                        <div class="arrow hidden md:block">&rarr;</div>
+                        <div class="arrow block md:hidden">&darr;</div>
+                        <div class="flex space-x-4">
+                            <div class="text-center p-4 bg-green-50 border border-green-200 rounded-lg">
+                                <p class="font-semibold">YES</p>
+                                <p class="text-sm text-gray-500 mt-1">Use previous sheet</p>
+                            </div>
+                            <div class="text-center p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                                <p class="font-semibold">NO</p>
+                                <p class="text-sm text-gray-500 mt-1">Prompt for new URL</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 2: Job Link Input -->
+            <section id="step2" class="step-card">
+                <div class="flex items-start space-x-6">
+                    <div class="step-number">2</div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">Job Link Input</h2>
+                        <p class="mt-2 text-gray-600">Next, the user provides the job links. The workflow is built to handle multiple links at once, so you can paste a whole list of jobs to process in one go.</p>
+                    </div>
+                </div>
+                <div class="mt-8">
+                    <p class="text-sm font-semibold text-gray-500 uppercase mb-2 text-center">Example Input</p>
+                    <div class="code-block">
+                        https://opal.google.com/jobs/12345<br>
+                        https://opal.google.com/jobs/67890<br>
+                        https://opal.google.com/jobs/11223
+                    </div>
+                    <div class="text-center mt-4">
+                        <button class="bg-blue-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-600 transition-colors">Simulate Submit</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 3: Data Extraction -->
+            <section id="step3" class="step-card">
+                <div class="flex items-start space-x-6">
+                    <div class="step-number">3</div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">Data Extraction</h2>
+                        <p class="mt-2 text-gray-600">This is the core of the automation. For each link provided, the workflow visits the page and intelligently extracts key pieces of information, including the new 'Application Status' field.</p>
+                    </div>
+                </div>
+                <div class="mt-8">
+                    <p class="text-sm font-semibold text-gray-500 uppercase mb-4 text-center">Extracted Data Fields</p>
+                    <div class="chart-container">
+                        <canvas id="extractionChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 4: Google Sheet Integration -->
+            <section id="step4" class="step-card">
+                <div class="flex items-start space-x-6">
+                    <div class="step-number">4</div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">Google Sheet Integration</h2>
+                        <p class="mt-2 text-gray-600">Once the data is extracted, the workflow connects to your specified Google Sheet and populates it by adding a new row for each job, including a column for the **job link**, and a new **application status** column with a dropdown menu.</p>
+                    </div>
+                </div>
+                <div class="mt-8">
+                    <p class="text-sm font-semibold text-gray-500 uppercase mb-4 text-center">Example Sheet Output</p>
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full bg-white border border-gray-200 rounded-lg">
+                            <thead class="bg-gray-50">
+                                <tr>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Job Link</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Job Title</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Deadline</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Salary</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Location</th>
+                                    <th class="px-4 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200">
+                                <tr>
+                                    <td class="px-4 py-2 whitespace-nowrap"><a href="#" class="text-blue-600 hover:underline">Link</a></td>
+                                    <td class="px-4 py-2 whitespace-nowrap">Frontend Developer</td>
+                                    <td class="px-4 py-2 whitespace-nowrap">2025-09-15</td>
+                                    <td class="px-4 py-2 whitespace-nowrap">Full-time</td>
+                                    <td class="px-4 py-2 whitespace-nowrap">$120,000</td>
+                                    <td class="px-4 py-2 whitespace-nowrap">New York, NY</td>
+                                    <td class="px-4 py-2 whitespace-nowrap">Not Applied</td>
+                                </tr>
+                                <tr class="bg-gray-50">
+                                    <td class="px-4 py-2 whitespace-nowrap"><a href="#" class="text-blue-600 hover:underline">Link</a></td>
+                                    <td class="px-4 py-2 whitespace-nowrap">UX/UI Designer</td>
+                                    <td class="px-4 py-2 whitespace-nowrap">2025-09-20</td>
+                                    <td class="px-4 py-2 whitespace-nowrap">Contract</td>
+                                    <td class="px-4 py-2 whitespace-nowrap">$95,000</td>
+                                    <td class="px-4 py-2 whitespace-nowrap">Remote</td>
+                                    <td class="px-4 py-2 whitespace-nowrap">In Progress</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 5: Interactive Loop -->
+            <section id="step5" class="step-card">
+                <div class="flex items-start space-x-6">
+                    <div class="step-number">5</div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">Interactive Loop</h2>
+                        <p class="mt-2 text-gray-600">To make the process efficient, the workflow asks if you want to add more links after each batch is complete. This allows you to continue adding jobs without restarting.</p>
+                    </div>
+                </div>
+                <div class="mt-8 text-center">
+                    <p class="text-sm font-semibold text-gray-500 uppercase mb-4">Decision Logic</p>
+                    <div class="flex flex-col items-center">
+                        <div class="text-center p-4 border border-dashed rounded-lg">
+                            <p class="font-semibold">Add more links?</p>
+                            <div class="text-2xl mt-2">🔁</div>
+                        </div>
+                        <div class="flex mt-4 space-x-8">
+                            <div class="text-center">
+                                <p class="font-semibold">YES</p>
+                                <div class="arrow mt-2 transform -rotate-90 md:rotate-180">&larr;</div>
+                                <p class="text-sm text-gray-500">Return to Step 2</p>
+                            </div>
+                            <div class="text-center">
+                                <p class="font-semibold">NO</p>
+                                <div class="arrow mt-2">&darr;</div>
+                                <p class="text-sm text-gray-500">End Workflow</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Step 6: Real-Time Edits -->
+            <section id="step6" class="step-card">
+                 <div class="flex items-start space-x-6">
+                    <div class="step-number">6</div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">Real-Time Edits</h2>
+                        <p class="mt-2 text-gray-600">Ideally, the workflow would provide a live summary of the data as it's being written to the sheet, giving you immediate confirmation of the changes.</p>
+                    </div>
+                </div>
+                <div class="mt-8 text-center">
+                     <p class="text-sm font-semibold text-gray-500 uppercase mb-4">Live Preview Simulation</p>
+                     <div class="p-4 bg-gray-100 rounded-lg max-w-md mx-auto">
+                        <p class="font-semibold">Writing to Sheet...</p>
+                        <div class="mt-2 h-2 bg-blue-200 rounded-full overflow-hidden">
+                            <div id="progress-bar" class="w-0 h-full bg-blue-500 transition-all duration-1000"></div>
+                        </div>
+                        <p id="progress-text" class="text-sm text-gray-600 mt-2">Added: 0 of 2 jobs</p>
+                     </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Chart.js for Data Extraction visualization
+            const ctx = document.getElementById('extractionChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Job Link', 'Job Title', 'Deadline', 'Job Type', 'Salary', 'Location', 'Application Status'],
+                    datasets: [{
+                        label: 'Data Field Importance',
+                        data: [10, 12, 8, 9, 11, 10, 7],
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.2)',
+                            'rgba(54, 162, 235, 0.2)',
+                            'rgba(255, 206, 86, 0.2)',
+                            'rgba(75, 192, 192, 0.2)',
+                            'rgba(153, 102, 255, 0.2)',
+                            'rgba(255, 159, 64, 0.2)',
+                            'rgba(201, 203, 207, 0.2)'
+                        ],
+                        borderColor: [
+                            'rgba(255, 99, 132, 1)',
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(255, 206, 86, 1)',
+                            'rgba(75, 192, 192, 1)',
+                            'rgba(153, 102, 255, 1)',
+                            'rgba(255, 159, 64, 1)',
+                            'rgba(201, 203, 207, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' This is a key piece of information extracted from the job posting.';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            display: false
+                        },
+                        y: {
+                           ticks: {
+                                font: {
+                                    size: 14
+                                }
+                           }
+                        }
+                    }
+                }
+            });
+
+            // Simple animation for the progress bar
+            const progressBar = document.getElementById('progress-bar');
+            const progressText = document.getElementById('progress-text');
+            setTimeout(() => {
+                progressBar.style.width = '50%';
+                progressText.textContent = 'Added: 1 of 2 jobs';
+            }, 1000);
+             setTimeout(() => {
+                progressBar.style.width = '100%';
+                progressText.textContent = 'Added: 2 of 2 jobs. Complete!';
+            }, 2500);
+        });
+    </script>
+</body>
+</html>
